@@ -8,14 +8,12 @@ const {
     validarToken,
     validarCorpoRsvp,
     validarCorpoMembro,
-    validarIdMembro,
-    validarCorpoNovoMembro
+    validarIdMembro
 } = require("../validacoes/convite");
 const {
     obterConvitePorToken,
     atualizarRsvp,
-    atualizarMembro,
-    adicionarMembro
+    atualizarMembro
 } = require("../servicos/convidados");
 
 function erroTokenNaoEncontrado() {
@@ -91,43 +89,6 @@ function criarRotasConvite(pool) {
             return res.status(200).json({
                 ok: true,
                 data: resultado.convite
-            });
-        } catch (erro) {
-            return next(erro);
-        }
-    });
-
-    /* POST /api/convite/:token/membros */
-    router.post("/:token/membros", async (req, res, next) => {
-        try {
-            const token = validarToken(req.params.token);
-            const nome = validarCorpoNovoMembro(req.body);
-
-            const resultado = await adicionarMembro(pool, token, nome);
-
-            if (!resultado.convite) {
-                throw erroTokenNaoEncontrado();
-            }
-
-            if (resultado.erro === "CONVITE_NAO_CONFIRMADO") {
-                throw new HttpError(
-                    409,
-                    "CONVITE_NAO_CONFIRMADO",
-                    "Confirme a presença do convite antes de adicionar convidados."
-                );
-            }
-
-            if (resultado.erro === "LIMITE_ATINGIDO") {
-                throw new HttpError(
-                    409,
-                    "LIMITE_ATINGIDO",
-                    "O limite de 100 convidados da festa já foi atingido."
-                );
-            }
-
-            return res.status(201).json({
-                ok: true,
-                data: resultado.membro
             });
         } catch (erro) {
             return next(erro);

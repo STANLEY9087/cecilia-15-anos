@@ -85,7 +85,22 @@ function validarNovoConvite(corpo) {
     };
 }
 
+function validarIdConvite(valor) {
+    const id = Number(valor);
+
+    if (!Number.isInteger(id) || id < 1) {
+        throw new HttpError(
+            400,
+            "CONVITE_INVALIDO",
+            "Identificador de convite inválido."
+        );
+    }
+
+    return id;
+}
+
 module.exports = {
     TAMANHO_MAXIMO_TEXTO,
-    validarNovoConvite
+    validarNovoConvite,
+    validarIdConvite
 };

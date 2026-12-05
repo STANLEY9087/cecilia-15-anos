@@ -5,10 +5,12 @@
 const crypto = require("node:crypto");
 const express = require("express");
 const { HttpError } = require("../utils/httpError");
-const { validarNovoConvite } = require("../validacoes/admin");
+const { validarNovoConvite, validarIdConvite } = require("../validacoes/admin");
+const { validarCorpoNovoMembro } = require("../validacoes/convite");
 const {
     obterPainelAdmin,
-    criarConviteAdmin
+    criarConviteAdmin,
+    adicionarMembroAdmin
 } = require("../servicos/convidados");
 
 function responderErro(res, status, codigo, mensagem) {
@@ -106,6 +108,47 @@ function criarRotasAdmin({ pool, frontendUrl = "" } = {}) {
             return next(erro);
         }
     });
+
+    /* POST /api/admin/convites/:id/membros */
+    router.post(
+        "/convites/:id/membros",
+        validarSenhaAdmin,
+        async (req, res, next) => {
+            try {
+                const conviteId = validarIdConvite(req.params.id);
+                const nome = validarCorpoNovoMembro(req.body);
+
+                const resultado = await adicionarMembroAdmin(
+                    pool,
+                    conviteId,
+                    nome
+                );
+
+                if (!resultado.convite) {
+                    throw new HttpError(
+                        404,
+                        "CONVITE_NAO_ENCONTRADO",
+                        "Convite não encontrado."
+                    );
+                }
+
+                if (resultado.erro === "LIMITE_ATINGIDO") {
+                    throw new HttpError(
+                        409,
+                        "LIMITE_ATINGIDO",
+                        "O teto de 100 pessoas ativas da festa seria ultrapassado."
+                    );
+                }
+
+                return res.status(201).json({
+                    ok: true,
+                    data: resultado.membro
+                });
+            } catch (erro) {
+                return next(erro);
+            }
+        }
+    );
 
     return router;
 }

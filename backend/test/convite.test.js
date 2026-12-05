@@ -429,98 +429,35 @@ test("PATCH valida status e identificador do familiar", async () => {
 });
 
 /* ---------------------------------------------------------
-   Convidado extra
+   Convidado extra (somente admin)
 --------------------------------------------------------- */
 
-test("POST cria convidado extra quando o convite está confirmado", async () => {
+test("POST /api/convite/:token/membros não permite adicionar extra pelo link público", async () => {
     const { app, pool } = criarCenario({ statusConvite: "confirmado" });
-
-    const resposta = await request(app)
-        .post(`/api/convite/${TOKEN}/membros`)
-        .send({ nome: "  Novo Convidado  " });
-
-    assert.equal(resposta.status, 201);
-    assert.equal(resposta.body.ok, true);
-    assert.equal(resposta.body.data.nome, "Novo Convidado");
-    assert.equal(resposta.body.data.status, "confirmado");
-    assert.equal(resposta.body.data.eh_extra, true);
-    assert.ok(resposta.body.data.id > 11);
-
-    const registro = pool.convidados.find(
-        (item) => item.id === resposta.body.data.id
-    );
-
-    assert.equal(registro.convite_id, 1);
-    assert.equal(registro.eh_responsavel, false);
-    assert.equal(registro.eh_extra, true);
-});
-
-test("POST bloqueia convidado extra enquanto o convite está pendente", async () => {
-    const { app, pool } = criarCenario({ statusConvite: "pendente" });
     const antes = pool.convidados.length;
 
     const resposta = await request(app)
         .post(`/api/convite/${TOKEN}/membros`)
         .send({ nome: "Novo Convidado" });
 
-    assert.equal(resposta.status, 409);
-    assert.equal(resposta.body.erro.codigo, "CONVITE_NAO_CONFIRMADO");
+    assert.equal(resposta.status, 404);
+    assert.equal(resposta.body.ok, false);
+    assert.equal(resposta.body.erro.codigo, "ROTA_NAO_ENCONTRADA");
     assert.equal(pool.convidados.length, antes);
 });
 
-test("POST bloqueia convidado extra ao atingir o teto de 100 pessoas", async () => {
-    /* 1 responsável + 2 familiares + 97 ativos = 100 ativos. */
-    const { app, pool } = criarCenario({
-        statusConvite: "confirmado",
-        extras: criarConvidadosAtivos(97)
-    });
+test("link público não adiciona extra nem quando o convite está pendente", async () => {
+    const { app, pool } = criarCenario({ statusConvite: "pendente" });
+    const antes = pool.convidados.length;
 
     const resposta = await request(app)
         .post(`/api/convite/${TOKEN}/membros`)
         .send({ nome: "Pessoa 101" });
 
-    assert.equal(resposta.status, 409);
-    assert.equal(resposta.body.erro.codigo, "LIMITE_ATINGIDO");
-    assert.equal(pool.convidados.length, 100);
-    assert.ok(
-        !pool.convidados.some((item) => item.nome === "Pessoa 101")
-    );
-});
-
-test("POST valida o nome e campos extras", async () => {
-    const { app } = criarCenario({ statusConvite: "confirmado" });
-
-    const vazio = await request(app)
-        .post(`/api/convite/${TOKEN}/membros`)
-        .send({ nome: "   " });
-
-    assert.equal(vazio.status, 400);
-    assert.equal(vazio.body.erro.codigo, "NOME_INVALIDO");
-
-    const extra = await request(app)
-        .post(`/api/convite/${TOKEN}/membros`)
-        .send({ nome: "Ana", idade: 20 });
-
-    assert.equal(extra.status, 400);
-    assert.equal(extra.body.erro.codigo, "DADOS_INVALIDOS");
-
-    const tipo = await request(app)
-        .post(`/api/convite/${TOKEN}/membros`)
-        .send({ nome: 123 });
-
-    assert.equal(tipo.status, 400);
-    assert.equal(tipo.body.erro.codigo, "NOME_INVALIDO");
-});
-
-test("POST de convidado extra retorna 404 para token inexistente", async () => {
-    const { app } = criarCenario({ statusConvite: "confirmado" });
-
-    const resposta = await request(app)
-        .post(`/api/convite/${OUTRO_TOKEN}/membros`)
-        .send({ nome: "Novo Convidado" });
-
     assert.equal(resposta.status, 404);
-    assert.equal(resposta.body.erro.codigo, "TOKEN_NAO_ENCONTRADO");
+    assert.equal(resposta.body.erro.codigo, "ROTA_NAO_ENCONTRADA");
+    assert.equal(pool.convidados.length, antes);
+    assert.ok(!pool.convidados.some((item) => item.nome === "Pessoa 101"));
 });
 
 /* ---------------------------------------------------------

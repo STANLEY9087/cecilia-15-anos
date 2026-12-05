@@ -146,6 +146,31 @@ function criarPoolFalso({
             }
 
             if (
+                /^SELECT id, titulo, responsavel_nome, status, respondido_em FROM convites WHERE id = \$1$/i.test(
+                    sql
+                )
+            ) {
+                const convite = buscarConvitePorId(parametros[0]);
+
+                if (!convite) {
+                    return { rows: [], rowCount: 0 };
+                }
+
+                return {
+                    rows: [
+                        {
+                            id: convite.id,
+                            titulo: convite.titulo,
+                            responsavel_nome: convite.responsavel_nome,
+                            status: convite.status,
+                            respondido_em: convite.respondido_em
+                        }
+                    ],
+                    rowCount: 1
+                };
+            }
+
+            if (
                 /^SELECT id, nome, status, eh_extra FROM convidados WHERE convite_id = \$1 AND eh_responsavel = FALSE ORDER BY id$/i.test(
                     sql
                 )
@@ -286,7 +311,7 @@ function criarPoolFalso({
             }
 
             if (
-                /^INSERT INTO convidados \(convite_id, nome, eh_responsavel, eh_extra, status\) VALUES \(\$1, \$2, FALSE, TRUE, 'confirmado'\) RETURNING id, nome, status, eh_extra$/i.test(
+                /^INSERT INTO convidados \(convite_id, nome, eh_responsavel, eh_extra, status\) VALUES \(\$1, \$2, FALSE, TRUE, 'pendente'\) RETURNING id, nome, status, eh_extra$/i.test(
                     sql
                 )
             ) {
@@ -296,8 +321,8 @@ function criarPoolFalso({
                     nome: parametros[1],
                     eh_responsavel: false,
                     eh_extra: true,
-                    status: "confirmado",
-                    respondido_em: agora()
+                    status: "pendente",
+                    respondido_em: null
                 };
 
                 registrosConvidados.push(registro);

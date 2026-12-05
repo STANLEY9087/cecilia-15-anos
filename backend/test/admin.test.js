@@ -358,3 +358,120 @@ test("POST /api/admin/convites valida os dados enviados", async () => {
     assert.equal(campoExtra.status, 400);
     assert.equal(campoExtra.body.erro.codigo, "DADOS_INVALIDOS");
 });
+
+/* ---------------------------------------------------------
+   Adição de membro pelo painel
+--------------------------------------------------------- */
+
+test("POST /api/admin/convites/:id/membros adiciona acompanhante extra", async () => {
+    const { app, pool } = cenarioConsolidado();
+    const antes = pool.convidados.length;
+
+    const resposta = await request(app)
+        .post("/api/admin/convites/1/membros")
+        .set("Authorization", AUTORIZACAO)
+        .send({ nome: "  Novo Acompanhante  " });
+
+    assert.equal(resposta.status, 201);
+    assert.equal(resposta.body.ok, true);
+    assert.equal(resposta.body.data.nome, "Novo Acompanhante");
+    assert.equal(resposta.body.data.eh_extra, true);
+    assert.equal(resposta.body.data.status, "pendente");
+    assert.equal(pool.convidados.length, antes + 1);
+
+    const registro = pool.convidados.find(
+        (item) => item.id === resposta.body.data.id
+    );
+
+    assert.equal(registro.convite_id, 1);
+    assert.equal(registro.eh_responsavel, false);
+
+    const listagem = await request(app)
+        .get("/api/admin/convites")
+        .set("Authorization", AUTORIZACAO);
+
+    const convite = listagem.body.data.convites.find((item) => item.id === 1);
+    assert.ok(
+        convite.membros.some((membro) => membro.nome === "Novo Acompanhante")
+    );
+});
+
+test("POST /api/admin/convites/:id/membros exige autenticação", async () => {
+    const { app, pool } = cenarioConsolidado();
+    const antes = pool.convidados.length;
+
+    const resposta = await request(app)
+        .post("/api/admin/convites/1/membros")
+        .send({ nome: "Novo Acompanhante" });
+
+    assert.equal(resposta.status, 401);
+    assert.equal(resposta.body.erro.codigo, "NAO_AUTORIZADO");
+    assert.equal(pool.convidados.length, antes);
+});
+
+test("POST /api/admin/convites/:id/membros retorna 404 para convite inexistente", async () => {
+    const { app, pool } = cenarioConsolidado();
+    const antes = pool.convidados.length;
+
+    const resposta = await request(app)
+        .post("/api/admin/convites/999/membros")
+        .set("Authorization", AUTORIZACAO)
+        .send({ nome: "Novo Acompanhante" });
+
+    assert.equal(resposta.status, 404);
+    assert.equal(resposta.body.erro.codigo, "CONVITE_NAO_ENCONTRADO");
+    assert.equal(pool.convidados.length, antes);
+});
+
+test("POST /api/admin/convites/:id/membros valida id e nome", async () => {
+    const { app } = cenarioConsolidado();
+
+    const idInvalido = await request(app)
+        .post("/api/admin/convites/abc/membros")
+        .set("Authorization", AUTORIZACAO)
+        .send({ nome: "Novo Acompanhante" });
+
+    assert.equal(idInvalido.status, 400);
+    assert.equal(idInvalido.body.erro.codigo, "CONVITE_INVALIDO");
+
+    const nomeVazio = await request(app)
+        .post("/api/admin/convites/1/membros")
+        .set("Authorization", AUTORIZACAO)
+        .send({ nome: "   " });
+
+    assert.equal(nomeVazio.status, 400);
+    assert.equal(nomeVazio.body.erro.codigo, "NOME_INVALIDO");
+
+    const campoExtra = await request(app)
+        .post("/api/admin/convites/1/membros")
+        .set("Authorization", AUTORIZACAO)
+        .send({ nome: "Ana", idade: 20 });
+
+    assert.equal(campoExtra.status, 400);
+    assert.equal(campoExtra.body.erro.codigo, "DADOS_INVALIDOS");
+});
+
+test("POST /api/admin/convites/:id/membros bloqueia ao atingir o teto de 100", async () => {
+    const { app, pool } = criarCenario({
+        convites: [
+            {
+                id: 1,
+                titulo: "Família Cheia",
+                responsavel_nome: "Cheia",
+                token: "A".repeat(43),
+                status: "confirmado"
+            }
+        ],
+        convidados: criarPessoasAtivas(100)
+    });
+
+    const resposta = await request(app)
+        .post("/api/admin/convites/1/membros")
+        .set("Authorization", AUTORIZACAO)
+        .send({ nome: "Pessoa 101" });
+
+    assert.equal(resposta.status, 409);
+    assert.equal(resposta.body.erro.codigo, "LIMITE_ATINGIDO");
+    assert.equal(pool.convidados.length, 100);
+    assert.ok(!pool.convidados.some((item) => item.nome === "Pessoa 101"));
+});

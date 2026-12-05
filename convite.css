@@ -2226,100 +2226,6 @@ section {
 }
 
 
-.rsvp-family .rsvp-add-toggle {
-    margin-top: 16px;
-
-    padding: 8px 0;
-
-    border: none;
-
-    background: transparent;
-
-    color: #d8b85f;
-
-    font-size: 10px;
-
-    font-weight: 500;
-
-    letter-spacing: 2px;
-
-    text-transform: uppercase;
-
-    box-shadow: none;
-
-    transform: none;
-}
-
-
-.rsvp-form .rsvp-family .rsvp-add-toggle:hover {
-    background: transparent;
-
-    color: #f0d98f;
-
-    box-shadow: none;
-
-    transform: none;
-
-    text-decoration: underline;
-
-    text-underline-offset: 5px;
-}
-
-
-.rsvp-add-form {
-    display: flex;
-
-    gap: 8px;
-
-    margin-top: 12px;
-}
-
-
-.rsvp-form .rsvp-add-form input {
-    flex: 1;
-
-    width: auto;
-
-    min-width: 0;
-
-    padding: 12px 14px;
-
-    font-size: 12px;
-}
-
-
-.rsvp-form .rsvp-add-form .rsvp-add-save {
-    margin-top: 0;
-
-    padding: 12px 18px;
-
-    border: 1px solid #dcbf68;
-
-    background: #dcbf68;
-
-    color: #061027;
-
-    font-size: 9px;
-
-    letter-spacing: 2px;
-
-    box-shadow: none;
-
-    transform: none;
-}
-
-
-.rsvp-form .rsvp-add-form .rsvp-add-save:hover {
-    background: transparent;
-
-    color: #e3c46d;
-
-    box-shadow: none;
-
-    transform: none;
-}
-
-
 .rsvp-vagas {
     margin: 14px 0 0;
 
@@ -2375,14 +2281,6 @@ section {
         font-size: 8px;
 
         letter-spacing: 1px;
-    }
-
-    .rsvp-add-form {
-        flex-direction: column;
-    }
-
-    .rsvp-form .rsvp-add-form .rsvp-add-save {
-        width: 100%;
     }
 
 }

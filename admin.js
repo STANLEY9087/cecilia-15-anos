@@ -301,6 +301,111 @@ function criarLinhaMembro(membro) {
     return item;
 }
 
+function criarAdicaoMembro(convite) {
+    const bloco = document.createElement("div");
+    bloco.className = "invite-add-member";
+
+    const botaoAbrir = document.createElement("button");
+    botaoAbrir.type = "button";
+    botaoAbrir.className = "add-member-btn";
+    botaoAbrir.textContent = "+ Adicionar membro";
+    botaoAbrir.setAttribute(
+        "aria-label",
+        `Adicionar membro ao convite ${convite.titulo}`
+    );
+
+    const form = document.createElement("form");
+    form.className = "add-member-form";
+    form.hidden = true;
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.name = "nome";
+    input.maxLength = 150;
+    input.placeholder = "Nome do membro";
+    input.autocomplete = "off";
+    input.required = true;
+
+    const salvar = document.createElement("button");
+    salvar.type = "submit";
+    salvar.className = "btn btn-gold";
+    salvar.textContent = "Adicionar";
+
+    const cancelar = document.createElement("button");
+    cancelar.type = "button";
+    cancelar.className = "btn btn-ghost";
+    cancelar.textContent = "Cancelar";
+
+    form.append(input, salvar, cancelar);
+    bloco.append(botaoAbrir, form);
+
+    botaoAbrir.addEventListener("click", () => {
+        botaoAbrir.hidden = true;
+        form.hidden = false;
+        input.focus();
+    });
+
+    cancelar.addEventListener("click", () => {
+        form.reset();
+        form.hidden = true;
+        botaoAbrir.hidden = false;
+    });
+
+    form.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+
+        const nome = input.value.trim();
+
+        if (!nome) {
+            mostrarAlerta(
+                "Informe o nome do membro que deseja adicionar.",
+                "error"
+            );
+            input.focus();
+            return;
+        }
+
+        salvar.disabled = true;
+        salvar.textContent = "Adicionando...";
+        limparAlerta();
+
+        try {
+            await requisicaoAdmin(
+                `/api/admin/convites/${encodeURIComponent(convite.id)}/membros`,
+                {
+                    method: "POST",
+                    body: JSON.stringify({ nome })
+                }
+            );
+
+            const dados = await buscarDadosAdmin();
+            aplicarDados(dados);
+
+            mostrarAlerta(
+                `Membro "${nome}" adicionado ao convite "${convite.titulo}".`,
+                "success"
+            );
+        } catch (erro) {
+            console.error("[admin] Falha ao adicionar membro:", erro);
+
+            if (erro.codigo === "NAO_AUTORIZADO") {
+                deslogar("Sua sessão expirou. Informe a senha novamente.");
+                return;
+            }
+
+            mostrarAlerta(
+                erro.message || "Não foi possível adicionar o membro.",
+                "error"
+            );
+
+            salvar.disabled = false;
+            salvar.textContent = "Adicionar";
+        }
+    });
+
+    return bloco;
+}
+
 function criarCardConvite(convite) {
     const membros = Array.isArray(convite.membros) ? convite.membros : [];
     const confirmados = membros.filter(
@@ -382,7 +487,7 @@ function criarCardConvite(convite) {
         lista.append(criarLinhaMembro(membro));
     });
 
-    card.append(topo, meta, lista);
+    card.append(topo, meta, lista, criarAdicaoMembro(convite));
 
     return card;
 }

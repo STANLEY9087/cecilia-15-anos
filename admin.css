@@ -843,6 +843,66 @@ textarea {
     color: #061027;
 }
 
+.invite-add-member {
+    padding: 0 20px 18px 24px;
+}
+
+.add-member-btn {
+    padding: 8px 13px;
+
+    border: 1px dashed rgba(216, 184, 95, 0.42);
+
+    background: transparent;
+
+    color: var(--gold);
+
+    font-family: "Montserrat", sans-serif;
+    font-size: 8px;
+
+    font-weight: 600;
+
+    letter-spacing: 1.5px;
+
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    transition:
+        background 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.add-member-btn:hover {
+    border-color: var(--gold);
+
+    background: var(--gold-dim);
+}
+
+.add-member-form {
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    margin-top: 4px;
+}
+
+.add-member-form input {
+    flex: 1 1 180px;
+
+    min-width: 0;
+}
+
+.add-member-form .btn {
+    flex: 0 0 auto;
+
+    padding: 10px 16px;
+
+    min-height: 0;
+}
+
 .member-list {
     margin: 0;
 

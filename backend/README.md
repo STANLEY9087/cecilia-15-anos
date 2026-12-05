@@ -23,7 +23,7 @@ API RSVP em **Node.js + Express 5 + PostgreSQL (Neon)**, organizada por
 - O responsável pode alterar a resposta do convite quantas vezes quiser usando o mesmo link.
 - Ao recusar o convite, todos os familiares são marcados como `recusado`.
 - Familiares podem ser confirmados/removidos individualmente.
-- Um convite confirmado pode adicionar convidados extras enquanto houver vagas no teto de 100.
+- A inclusão de convidados extras é feita **somente pelo painel administrativo**, respeitando o teto global de 100 pessoas.
 
 ## Estrutura
 
@@ -187,22 +187,11 @@ Confirma ou remove um familiar individualmente.
 
 ### `POST /api/convite/:token/membros`
 
-Adiciona um convidado extra ao convite.
+Essa rota pública **não existe mais**. O link do convidado não permite
+adicionar acompanhantes extras; a inclusão é exclusiva do painel
+administrativo (ver `POST /api/admin/convites/:id/membros`).
 
-```json
-{ "nome": "Maria" }
-```
-
-Regras:
-
-- o convite precisa estar `confirmado`;
-- o total de convidados ativos no banco (`status != 'recusado'`) deve ser menor que 100;
-- o novo registro é criado com `eh_responsavel = false`, `eh_extra = true` e `status = 'confirmado'`.
-
-- `201`: convidado criado (retorna `id`, `nome`, `status`, `eh_extra`)
-- `400`: nome vazio, longo demais, tipo inválido ou campo extra
-- `404`: token inexistente
-- `409`: `CONVITE_NAO_CONFIRMADO` ou `LIMITE_ATINGIDO`
+- `404 ROTA_NAO_ENCONTRADA`: qualquer tentativa pelo link público.
 
 ### Rotas administrativas (`/api/admin`)
 
@@ -280,6 +269,23 @@ Cria um convite individual ou familiar.
 - `400`: título/responsável/membros inválidos ou campo extra.
 - `409 LIMITE_ATINGIDO`: a criação ultrapassaria 100 pessoas ativas.
 
+#### `POST /api/admin/convites/:id/membros`
+
+Adiciona um acompanhante extra a um convite já cadastrado.
+
+```json
+{ "nome": "Maria" }
+```
+
+- O novo registro é criado com `eh_responsavel = false`, `eh_extra = true`
+  e `status = 'pendente'`.
+- O teto global de 100 pessoas ativas (`status != 'recusado'`) é verificado
+  dentro de transação com advisory lock.
+- `201`: membro criado (retorna `id`, `nome`, `status`, `eh_extra`).
+- `400`: id inválido, nome vazio/longo/tipo inválido ou campo extra.
+- `404 CONVITE_NAO_ENCONTRADO`: convite inexistente.
+- `409 LIMITE_ATINGIDO`: a inclusão ultrapassaria 100 pessoas ativas.
+
 ## Formato padronizado das respostas
 
 Sucesso:
@@ -302,7 +308,7 @@ Erro:
 
 Códigos de erro: `TOKEN_NAO_ENCONTRADO`, `MEMBRO_NAO_ENCONTRADO`,
 `MEMBRO_INVALIDO`, `STATUS_INVALIDO`, `NOME_INVALIDO`, `DADOS_INVALIDOS`,
-`CONVITE_NAO_CONFIRMADO`, `LIMITE_ATINGIDO`, `JSON_INVALIDO`,
+`CONVITE_INVALIDO`, `CONVITE_NAO_ENCONTRADO`, `LIMITE_ATINGIDO`, `JSON_INVALIDO`,
 `CORPO_MUITO_GRANDE`, `ROTA_NAO_ENCONTRADA`, `BANCO_INDISPONIVEL`,
 `MUITAS_REQUISICOES`, `ERRO_INTERNO`.
 
@@ -383,8 +389,9 @@ Cobertura atual:
 - confirmação/recusa do responsável e efeito em toda a família;
 - confirmação/remoção individual de familiar;
 - bloqueio de familiar de outro convite;
-- adição de convidado extra;
-- bloqueio de convidado extra com convite pendente e ao atingir 100 pessoas;
+- bloqueio da adição de convidado extra pelo link público;
+- adição de membro extra pelo painel administrativo;
+- bloqueio da adição administrativa ao atingir 100 pessoas;
 - autenticação do painel (sem senha, senha errada, senha certa e 503 sem configuração);
 - listagem consolidada do painel e criação de convite pelo admin;
 - bloqueio de criação administrativa ao atingir o teto de 100;

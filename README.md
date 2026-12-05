@@ -52,16 +52,16 @@ Rotas:
 - `GET /api/convite/:token`
 - `POST /api/convite/:token/rsvp`
 - `PATCH /api/convite/:token/membros/:membroId`
-- `POST /api/convite/:token/membros`
 - `GET /api/admin/convites` (Bearer `ADMIN_PASSWORD`)
 - `POST /api/admin/convites` (Bearer `ADMIN_PASSWORD`)
+- `POST /api/admin/convites/:id/membros` (Bearer `ADMIN_PASSWORD`)
 
 ## Convite e RSVP
 
 - Cada convite/família recebe um link exclusivo: `convite.html?token=...` (ou `/?token=...`).
 - O token é lido do `window.location.search` (`?token=` ou `?t=`) e usado na API REST.
 - O responsável confirma ou recusa a família; cada familiar pode ser confirmado ou removido individualmente.
-- Convites confirmados podem adicionar convidados extras enquanto houver vagas no teto de 100.
+- A inclusão de acompanhantes extras é exclusiva do painel administrativo.
 - A URL da API fica em `API_BASE_URL` no topo de `convite.js` (`http://localhost:3000` em desenvolvimento).
 
 ## Painel administrativo
@@ -73,7 +73,8 @@ Acesse `admin.html`, informe a senha configurada em `ADMIN_PASSWORD` e acompanhe
 - contagem de confirmados por família, lista de membros e badge `EXTRA`;
 - cópia do link de cada convite para WhatsApp;
 - exportação de todas as pessoas em CSV;
-- criação de novos convites individuais ou familiares.
+- criação de novos convites individuais ou familiares;
+- inclusão de membros/acompanhantes extras em convites existentes.
 
 A senha fica apenas em `sessionStorage`; a API valida o cabeçalho `Authorization: Bearer <senha>`.
 
@@ -81,8 +82,8 @@ A senha fica apenas em `sessionStorage`; a API valida o cabeçalho `Authorizatio
 
 - ✅ Backend refatorado para 39 convites / 91 pessoas (9 vagas livres no teto de 100).
 - ✅ Migração `002_convites_familia.sql` criada e idempotente.
-- ✅ API com consulta por família, RSVP do responsável, familiares individuais e convidados extras.
-- ✅ Painel administrativo com autenticação, resumo, busca, filtros, links e exportação CSV.
+- ✅ API com consulta por família, RSVP do responsável, familiares individuais e inclusão de extras apenas pelo admin.
+- ✅ Painel administrativo com autenticação, resumo, busca, filtros, links, exportação CSV e inclusão de membros.
 - ✅ Frontend integrado, com identidade visual dourada/azul-marinho.
-- ✅ 43 testes automatizados (100% de aprovação, sem acessar o banco real).
+- ✅ 45 testes automatizados (100% de aprovação, sem acessar o banco real).
 - ⏳ Deploy no Render/Netlify pendente: configurar `API_BASE_URL`, `DATABASE_URL`/`DIRECT_URL`, `FRONTEND_URL` e `ADMIN_PASSWORD`.

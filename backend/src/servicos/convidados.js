@@ -12,6 +12,12 @@ const SQL_BUSCAR_CONVITE = `
      WHERE token = $1
 `;
 
+const SQL_BUSCAR_CONVITE_POR_ID = `
+    SELECT id, titulo, responsavel_nome, status, respondido_em
+      FROM convites
+     WHERE id = $1
+`;
+
 const SQL_LISTAR_MEMBROS = `
     SELECT id, nome, status, eh_extra
       FROM convidados
@@ -174,18 +180,18 @@ async function atualizarMembro(pool, token, membroId, status) {
     return { convite: atualizado, encontrado: true };
 }
 
-async function adicionarMembro(pool, token, nome) {
-    const convite = await buscarConvitePorToken(pool, token);
-
-    if (!convite) {
-        return { convite: null, erro: "TOKEN_NAO_ENCONTRADO" };
-    }
-
-    if (convite.status !== "confirmado") {
-        return { convite, erro: "CONVITE_NAO_CONFIRMADO" };
-    }
-
+async function adicionarMembroAdmin(pool, conviteId, nome) {
     return emTransacao(pool, async (db) => {
+        const resultadoConvite = await db.query(SQL_BUSCAR_CONVITE_POR_ID, [
+            conviteId
+        ]);
+
+        const convite = resultadoConvite.rows[0] || null;
+
+        if (!convite) {
+            return { convite: null, erro: "CONVITE_NAO_ENCONTRADO" };
+        }
+
         /* Serializa adições concorrentes para não ultrapassar o teto. */
         await db.query(
             "SELECT pg_advisory_xact_lock(hashtext('cecilia_15_anos_teto'))"
@@ -200,7 +206,7 @@ async function adicionarMembro(pool, token, nome) {
         const resultado = await db.query(
             `INSERT INTO convidados
                  (convite_id, nome, eh_responsavel, eh_extra, status)
-             VALUES ($1, $2, FALSE, TRUE, 'confirmado')
+             VALUES ($1, $2, FALSE, TRUE, 'pendente')
          RETURNING id, nome, status, eh_extra`,
             [convite.id, nome]
         );
@@ -354,7 +360,7 @@ module.exports = {
     obterConvitePorToken,
     atualizarRsvp,
     atualizarMembro,
-    adicionarMembro,
+    adicionarMembroAdmin,
     obterPainelAdmin,
     criarConviteAdmin,
     verificarBanco

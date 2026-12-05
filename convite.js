@@ -58,10 +58,6 @@ const botaoRecusar = document.getElementById("recusarPresenca");
 const rsvpFamily = document.getElementById("rsvpFamily");
 const rsvpFamilyList = document.getElementById("rsvpFamilyList");
 const rsvpFamilyEmpty = document.getElementById("rsvpFamilyEmpty");
-const adicionarConvidadoBtn = document.getElementById("adicionarConvidadoBtn");
-const rsvpAddForm = document.getElementById("rsvpAddForm");
-const novoConvidadoNome = document.getElementById("novoConvidadoNome");
-const salvarConvidadoBtn = document.getElementById("salvarConvidadoBtn");
 const rsvpVagas = document.getElementById("rsvpVagas");
 
 const parametrosUrl = new URLSearchParams(window.location.search);
@@ -178,7 +174,6 @@ function renderizarFamilia() {
     rsvpFamily.hidden = !podeMostrar;
 
     if (!podeMostrar) {
-        if (rsvpAddForm) rsvpAddForm.hidden = true;
         return;
     }
 
@@ -243,14 +238,6 @@ function renderizarFamilia() {
         } else {
             rsvpVagas.textContent = "Limite de 100 convidados atingido.";
         }
-    }
-
-    if (adicionarConvidadoBtn) {
-        adicionarConvidadoBtn.hidden = vagas <= 0;
-    }
-
-    if (vagas <= 0 && rsvpAddForm) {
-        rsvpAddForm.hidden = true;
     }
 }
 
@@ -321,97 +308,6 @@ async function alterarMembro(membroId, status) {
         );
     } finally {
         enviando = false;
-        renderizarFamilia();
-    }
-}
-
-
-/* =========================================================
-   CONVIDADO EXTRA
-========================================================= */
-
-async function adicionarConvidado(evento) {
-    evento.preventDefault();
-
-    if (enviando || !conviteCarregado || !tokenConvite) return;
-
-    const nome = novoConvidadoNome ? novoConvidadoNome.value.trim() : "";
-
-    if (!nome) {
-        mostrarMensagem(
-            "Informe o nome do convidado que deseja adicionar.",
-            "error"
-        );
-
-        if (novoConvidadoNome) novoConvidadoNome.focus();
-        return;
-    }
-
-    enviando = true;
-
-    if (salvarConvidadoBtn) salvarConvidadoBtn.disabled = true;
-
-    limparMensagem();
-
-    try {
-        const resposta = await fetch(
-            `${API_BASE_URL}/api/convite/${encodeURIComponent(tokenConvite)}/membros`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Accept: "application/json"
-                },
-                body: JSON.stringify({ nome })
-            }
-        );
-
-        const corpo = await resposta.json().catch(() => null);
-
-        if (!resposta.ok) {
-            throw new Error(
-                mensagemDoErro(
-                    corpo,
-                    "Não foi possível adicionar o convidado. Tente novamente."
-                )
-            );
-        }
-
-        if (conviteAtual) {
-            conviteAtual.membros = [...(conviteAtual.membros || []), corpo.data];
-            conviteAtual.vagas_disponiveis = Math.max(
-                0,
-                Number(conviteAtual.vagas_disponiveis || 0) - 1
-            );
-        }
-
-        renderizarFamilia();
-
-        if (novoConvidadoNome) {
-            novoConvidadoNome.value = "";
-        }
-
-        if (rsvpAddForm) {
-            rsvpAddForm.hidden = true;
-        }
-
-        mostrarMensagem(
-            `${corpo.data.nome} foi adicionado(a) ao convite.`,
-            "success"
-        );
-    } catch (erro) {
-        console.error("[RSVP] Falha ao adicionar convidado:", erro);
-
-        mostrarMensagem(
-            erro.message ||
-                "Não foi possível adicionar o convidado. Tente novamente.",
-            "error"
-        );
-    } finally {
-        enviando = false;
-
-        if (salvarConvidadoBtn) salvarConvidadoBtn.disabled = false;
-
         renderizarFamilia();
     }
 }
@@ -579,22 +475,6 @@ if (botaoConfirmar) {
 
 if (botaoRecusar) {
     botaoRecusar.addEventListener("click", () => enviarResposta("recusado"));
-}
-
-if (adicionarConvidadoBtn) {
-    adicionarConvidadoBtn.addEventListener("click", () => {
-        if (!rsvpAddForm) return;
-
-        rsvpAddForm.hidden = false;
-
-        if (novoConvidadoNome) {
-            novoConvidadoNome.focus();
-        }
-    });
-}
-
-if (rsvpAddForm) {
-    rsvpAddForm.addEventListener("submit", adicionarConvidado);
 }
 
 carregarConvite();
