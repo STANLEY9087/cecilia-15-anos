@@ -5,10 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>15 Anos | Cecília</title>
 
-        <!-- =========================
+    <!-- =========================
          GOOGLE FONTS
     ========================== -->
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -18,27 +17,50 @@
     >
 
     <!-- CSS -->
+    <link rel="stylesheet" href="splash.css">
 
-    <link
-        rel="stylesheet"
-        href="splash.css"
-    >
+    <style>
+        .splash-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
 
+        .gifts-trigger {
+            position: relative;
+            z-index: 10;
+            margin-top: 12px;
+            display: inline-block;
+            text-decoration: none;
+            background: transparent;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            color: rgba(246, 239, 224, 0.85);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 400;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            padding: 12px 26px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .gifts-trigger:hover {
+            border-color: #d4af37;
+            background: rgba(212, 175, 55, 0.12);
+            color: #fff6de;
+        }
+    </style>
 </head>
 <body class="locked">
 
     <!-- =====================================================
          SPLASH SCREEN
     ====================================================== -->
-
-    <div
-        id="splash"
-        class="splash"
-    >
+    <div id="splash" class="splash">
         <div class="splash-glow"></div>
 
         <div class="splash-content">
-
             <div class="ballet-symbol">
                 ✦
             </div>
@@ -61,18 +83,17 @@
                 20 . 03 . 2027
             </p>
 
-<button
-    id="enterButton"
-    type="button"
->
-    Entrar no convite
-</button>
+            <button id="enterButton" type="button">
+                Entrar no convite
+            </button>
 
+            <a href="presentes.html" class="gifts-trigger">
+                Sugestão de presentes
+            </a>
         </div>
-
     </div>
 
-<script src="splash.js"></script>
+    <script src="splash.js"></script>
 
 </body>
 </html>
