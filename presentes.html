@@ -337,6 +337,35 @@
             .pix-box { justify-content: center; text-align: center; }
             .pix-text { text-align: center; }
         }
+
+        .coverflow-stage {
+    /* ...mantenha o que já existe... */
+    cursor: grab;
+}
+
+.coverflow-stage.is-dragging {
+    cursor: grabbing;
+}
+
+.cf-card {
+    /* ...mantenha o que já existe, mas troque a linha transition por: */
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.38s ease,
+                border-color 0.3s ease;
+    will-change: transform, opacity;
+}
+
+/* Enquanto arrasta, remove o atraso da transição para seguir o dedo na hora */
+.coverflow-stage.is-dragging .cf-card {
+    transition: none;
+}
+
+/* Evita que o navegador tente "arrastar a imagem" ao segurar com o mouse */
+.cf-art img {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
     </style>
 </head>
 <body>
@@ -374,69 +403,69 @@
     </main>
 
     <script>
-        (function () {
+       (function () {
             const gifts = [
-                                {
+                {
                     tag: 'Ballet',
                     title: 'Acessórios de coque',
                     desc: 'Enfeites para ballet',
-                    img: 'imagens/img-presentes/acessorio-coque.jpg',
+                    img: 'Imagens/img-presentes/acessorio-coque.jpg',
                     svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#f0d060" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="44" fill="rgba(212,175,55,0.12)" stroke="rgba(212,175,55,0.45)"/><path d="M50 48 C34 30 22 44 32 54 C38 60 46 54 50 48 Z" fill="rgba(248,200,210,0.35)"/><path d="M50 48 C66 30 78 44 68 54 C62 60 54 54 50 48 Z" fill="rgba(248,200,210,0.35)"/><circle cx="50" cy="48" r="5" fill="#f0d060"/><path d="M46 52 L38 74 M54 52 L62 74"/></svg>`
                 },
                 {
                     tag: 'Calçados',
                     title: 'Calçados 35',
                     desc: 'Numeração 35',
-                    img: 'imagens/img-presentes/calçados.jpg',
+                    img: 'Imagens/img-presentes/calçados.jpg',
                     svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#f0d060" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="44" fill="rgba(212,175,55,0.12)" stroke="rgba(212,175,55,0.45)"/><path d="M24 58 L32 38 L46 46 Q62 50 76 54 Q80 56 78 62 L24 62 Z" fill="rgba(255,246,222,0.2)"/><path d="M24 62 L78 62 L78 68 L24 68 Z" fill="rgba(212,175,55,0.25)"/></svg>`
                 },
                 {
                     tag: 'Beleza',
                     title: 'Cosméticos',
                     desc: 'Skin care ou cabelo',
-                    img: 'imagens/img-presentes/skin care.jpg',
+                    img: 'Imagens/img-presentes/skin care.jpg',
                     svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#f0d060" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="44" fill="rgba(212,175,55,0.12)" stroke="rgba(212,175,55,0.45)"/><rect x="34" y="38" width="20" height="36" rx="4" fill="rgba(248,200,210,0.25)"/><path d="M40 38 V30 H48 V38 M36 30 H52"/><rect x="58" y="48" width="14" height="26" rx="3" fill="rgba(255,246,222,0.2)"/><path d="M62 48 V42 H68 V48"/></svg>`
                 },
                 {
                     tag: 'Joias',
                     title: 'Acessórios',
                     desc: 'Dourados ou pratas',
-                    img: 'imagens/img-presentes/joias.jpg',
+                    img: 'Imagens/img-presentes/joias.jpg',
                     svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#f0d060" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="44" fill="rgba(212,175,55,0.12)" stroke="rgba(212,175,55,0.45)"/><circle cx="50" cy="54" r="18"/><polygon points="50,24 58,34 50,42 42,34" fill="rgba(255,246,222,0.4)"/></svg>`
                 },
                 {
                     tag: 'Ballet',
                     title: 'Collant / saia',
                     desc: 'Peças para ballet',
-                    img: 'imagens/img-presentes/collant.jpg',
+                    img: 'Imagens/img-presentes/collant.jpg',
                     svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#f0d060" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="44" fill="rgba(212,175,55,0.12)" stroke="rgba(212,175,55,0.45)"/><path d="M38 26 L44 38 L50 32 L56 38 L62 26"/><path d="M36 38 Q50 48 64 38 L60 54 H40 Z" fill="rgba(248,200,210,0.3)"/><path d="M40 54 L24 72 Q50 78 76 72 L60 54 Z" fill="rgba(248,200,210,0.22)"/></svg>`
                 },
                 {
                     tag: 'Moda Praia',
                     title: 'Biquíni P',
                     desc: 'Tamanho P',
-                    img: 'imagens/img-presentes/biquini.jpg',
+                    img: 'Imagens/img-presentes/biquini.jpg',
                     svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#f0d060" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="44" fill="rgba(212,175,55,0.12)" stroke="rgba(212,175,55,0.45)"/><path d="M28 42 L44 26 L50 42 L34 48 Z" fill="rgba(248,200,210,0.35)"/><path d="M72 42 L56 26 L50 42 L66 48 Z" fill="rgba(248,200,210,0.35)"/><path d="M28 60 Q50 54 72 60 L58 76 Q50 78 42 76 Z" fill="rgba(248,200,210,0.35)"/></svg>`
                 },
                 {
                     tag: 'Beleza',
                     title: 'Maquiagem',
                     desc: 'Itens de make',
-                    img: 'imagens/img-presentes/maquiagem.jpg',
+                    img: 'Imagens/img-presentes/maquiagem.jpg',
                     svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#f0d060" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="44" fill="rgba(212,175,55,0.12)" stroke="rgba(212,175,55,0.45)"/><rect x="30" y="50" width="20" height="26" rx="2" fill="rgba(212,175,55,0.2)"/><rect x="34" y="34" width="12" height="16" fill="rgba(248,200,210,0.4)"/><path d="M34 34 L46 28 V34" fill="rgba(248,200,210,0.5)"/><circle cx="64" cy="58" r="12" fill="rgba(248,200,210,0.25)"/></svg>`
                 },
                 {
                     tag: 'Cabelo',
                     title: 'Scrunchies e piranhas',
                     desc: 'Para o dia a dia',
-                    img: 'imagens/img-presentes/scrunchies e piranhas.jpg',
+                    img: 'Imagens/img-presentes/scrunchies e piranhas.jpg',
                     svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#f0d060" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="44" fill="rgba(212,175,55,0.12)" stroke="rgba(212,175,55,0.45)"/><circle cx="50" cy="50" r="18" stroke-width="8" stroke="rgba(248,200,210,0.35)"/><circle cx="50" cy="50" r="18" stroke-dasharray="4 6" stroke="#f0d060"/></svg>`
                 },
                 {
                     tag: 'Acessórios',
                     title: 'Pulseiras terço',
                     desc: 'Modelo delicado',
-                    img: 'imagens/img-presentes/pulseira e terço.jpg',
+                    img: 'Imagens/img-presentes/pulseira e terço.jpg',
                     svg: `<svg viewBox="0 0 100 100" fill="none" stroke="#f0d060" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="44" fill="rgba(212,175,55,0.12)" stroke="rgba(212,175,55,0.45)"/><circle cx="50" cy="46" r="16" stroke-dasharray="1 7" stroke-width="4"/><path d="M50 62 V78 M44 70 H56"/></svg>`
                 },
                 {
@@ -455,12 +484,23 @@
             const counter = document.getElementById('cfCounter');
             const copyBtn = document.getElementById('copyPixButton');
             const pixKey = '020.111.656-10';
+            const total = gifts.length;
 
-            let currentIndex = 0;
+            // Posição contínua da roleta (pode ter decimais enquanto gira)
+            let position = 0;
+            let velocity = 0;
+            let targetPos = null;
+            let isDragging = false;
+            let hasDragged = false;
+            let lastX = 0;
+            let lastTime = 0;
+            let animId = null;
 
             const cards = gifts.map((gift, index) => {
                 const card = document.createElement('div');
                 card.className = 'cf-card';
+                // Desativa transição CSS para o loop de física (60fps) controlar tudo
+                card.style.transition = 'border-color 0.25s ease, box-shadow 0.25s ease';
                 card.innerHTML = `
                     <div class="cf-art">
                         <img src="${gift.img}" alt="${gift.title}" loading="lazy">
@@ -472,71 +512,109 @@
                     </div>
                 `;
 
-                // Se a foto ainda não existir na pasta img/, exibe o SVG como fallback
                 const imgEl = card.querySelector('img');
                 imgEl.addEventListener('error', () => {
                     card.querySelector('.cf-art').innerHTML = gift.svg;
                 });
 
                 card.addEventListener('click', () => {
-                    if (index !== currentIndex) {
-                        currentIndex = index;
-                        updateCoverflow();
+                    if (hasDragged) return; // Ignora clique se acabou de arrastar
+                    const diff = getCircularOffset(index, position, total);
+                    if (Math.abs(diff) > 0.1) {
+                        velocity = 0;
+                        targetPos = Math.round(position + diff);
+                        startLoop();
                     }
                 });
+
                 track.appendChild(card);
                 return card;
             });
 
-            function getCircularOffset(index, active, total) {
-                let diff = index - active;
-                if (diff > total / 2) diff -= total;
-                if (diff < -total / 2) diff += total;
+            function getCircularOffset(index, pos, len) {
+                let diff = ((index - pos) % len + len) % len;
+                if (diff > len / 2) diff -= len;
                 return diff;
             }
 
-            function updateCoverflow() {
-                const total = cards.length;
-                const isMobile = window.innerWidth <= 600;
-                const stepX = isMobile ? 64 : 112;
+            function getStepX() {
+                return window.innerWidth <= 600 ? 70 : 120;
+            }
+
+            function render() {
+                const stepX = getStepX();
+                const activeIndex = ((Math.round(position) % total) + total) % total;
 
                 cards.forEach((card, index) => {
-                    const offset = getCircularOffset(index, currentIndex, total);
+                    const offset = getCircularOffset(index, position, total);
                     const abs = Math.abs(offset);
 
-                    card.classList.toggle('is-active', offset === 0);
+                    card.classList.toggle('is-active', abs < 0.35);
 
-                    if (abs > 2) {
+                    if (abs > 2.6) {
                         card.style.opacity = '0';
                         card.style.pointerEvents = 'none';
-                        card.style.transform = `translateX(${offset > 0 ? stepX * 2.5 : -stepX * 2.5}px) scale(0.65)`;
                         card.style.zIndex = '0';
                         return;
                     }
 
                     const tx = offset * stepX;
-                    const scale = 1 - abs * 0.14;
-                    const opacity = abs === 0 ? 1 : abs === 1 ? 0.82 : 0.45;
-                    const blur = abs === 0 ? 0 : abs === 1 ? 0.5 : 1.5;
+                    const scale = Math.max(0.68, 1 - abs * 0.14);
+                    const opacity = Math.max(0, 1 - abs * 0.32);
 
-                    card.style.transform = `translateX(${tx}px) scale(${scale})`;
-                    card.style.opacity = String(opacity);
-                    card.style.filter = `blur(${blur}px)`;
-                    card.style.zIndex = String(10 - abs);
+                    card.style.transform = `translate3d(${tx}px, 0, 0) scale(${scale})`;
+                    card.style.opacity = opacity.toFixed(3);
+                    card.style.zIndex = String(100 - Math.round(abs * 20));
                     card.style.pointerEvents = 'auto';
                 });
 
-                counter.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+                counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+            }
+
+            function tick() {
+                if (!isDragging) {
+                    if (targetPos !== null) {
+                        // Movimento suave até o card alvo (setas ou encaixe final)
+                        const diff = targetPos - position;
+                        if (Math.abs(diff) < 0.004) {
+                            position = targetPos;
+                            targetPos = null;
+                            render();
+                            animId = null;
+                            return;
+                        }
+                        position += diff * 0.14;
+                    } else if (Math.abs(velocity) > 0.005) {
+                        // Efeito roleta: desaceleração gradual (atrito)
+                        position += velocity;
+                        velocity *= 0.94;
+                    } else {
+                        // Quando a roleta quase para, encaixa no card mais próximo
+                        velocity = 0;
+                        targetPos = Math.round(position);
+                    }
+                }
+
+                render();
+                animId = requestAnimationFrame(tick);
+            }
+
+            function startLoop() {
+                if (!animId) {
+                    animId = requestAnimationFrame(tick);
+                }
             }
 
             function goNext() {
-                currentIndex = (currentIndex + 1) % cards.length;
-                updateCoverflow();
+                velocity = 0;
+                targetPos = Math.round(position) + 1;
+                startLoop();
             }
 
             function goPrev() {
-                currentIndex = (currentIndex - 1 + cards.length) % cards.length;
-                updateCoverflow();
+                velocity = 0;
+                targetPos = Math.round(position) - 1;
+                startLoop();
             }
 
             prevBtn.addEventListener('click', goPrev);
@@ -547,38 +625,83 @@
                 if (e.key === 'ArrowLeft') goPrev();
             });
 
-            let startX = 0;
-            let isDragging = false;
-
-            stage.addEventListener('touchstart', (e) => {
-                startX = e.touches[0].clientX;
+            // Eventos de arraste com velocidade (física da roleta)
+            function onDragStart(clientX) {
                 isDragging = true;
-            }, { passive: true });
+                hasDragged = false;
+                lastX = clientX;
+                lastTime = performance.now();
+                velocity = 0;
+                targetPos = null;
+                stage.classList.add('is-dragging');
+                startLoop();
+            }
 
-            stage.addEventListener('touchend', (e) => {
+            function onDragMove(clientX) {
                 if (!isDragging) return;
-                const diff = e.changedTouches[0].clientX - startX;
-                if (diff < -40) goNext();
-                if (diff > 40) goPrev();
+                const now = performance.now();
+                const dx = clientX - lastX;
+                const dt = Math.max(now - lastTime, 8);
+
+                if (Math.abs(dx) > 2) hasDragged = true;
+
+                // Converte pixels arrastados em fração de card
+                const sensitivity = window.innerWidth <= 600 ? 115 : 150;
+                const deltaPos = -dx / sensitivity;
+
+                position += deltaPos;
+                // Guarda a velocidade instantânea para continuar girando ao soltar
+                velocity = velocity * 0.4 + (deltaPos * (16 / dt)) * 0.6;
+
+                lastX = clientX;
+                lastTime = now;
+            }
+
+            function onDragEnd() {
+                if (!isDragging) return;
                 isDragging = false;
+                stage.classList.remove('is-dragging');
+
+                // Limita a velocidade máxima para não disparar demais
+                velocity = Math.max(-0.85, Math.min(0.85, velocity));
+
+                // Se foi um arraste bem leve, encaixa logo no card mais próximo
+                if (Math.abs(velocity) < 0.04) {
+                    velocity = 0;
+                    targetPos = Math.round(position);
+                }
+
+                startLoop();
+            }
+
+            // Toque (celular)
+            stage.addEventListener('touchstart', (e) => {
+                if (e.target.closest('.cf-nav')) return;
+                onDragStart(e.touches[0].clientX);
             }, { passive: true });
 
+            stage.addEventListener('touchmove', (e) => {
+                onDragMove(e.touches[0].clientX);
+            }, { passive: true });
+
+            stage.addEventListener('touchend', onDragEnd, { passive: true });
+            stage.addEventListener('touchcancel', onDragEnd, { passive: true });
+
+            // Mouse (PC)
             stage.addEventListener('mousedown', (e) => {
                 if (e.target.closest('.cf-nav')) return;
-                startX = e.clientX;
-                isDragging = true;
+                onDragStart(e.clientX);
             });
 
-            window.addEventListener('mouseup', (e) => {
-                if (!isDragging) return;
-                const diff = e.clientX - startX;
-                if (diff < -50) goNext();
-                if (diff > 50) goPrev();
-                isDragging = false;
+            window.addEventListener('mousemove', (e) => {
+                onDragMove(e.clientX);
             });
 
-            window.addEventListener('resize', updateCoverflow);
+            window.addEventListener('mouseup', onDragEnd);
 
+            window.addEventListener('resize', render);
+
+            // Copiar Pix
             copyBtn.addEventListener('click', async () => {
                 try {
                     await navigator.clipboard.writeText(pixKey);
@@ -624,7 +747,7 @@
                 }
             }
 
-            updateCoverflow();
+            render();
         })();
     </script>
 
