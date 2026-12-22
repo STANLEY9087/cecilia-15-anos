@@ -20,7 +20,37 @@
     <link rel="stylesheet" href="splash.css">
 
     <style>
+        /* Camada das estrelas no fundo (mesmo modelo do presentes.html) */
+        .stars-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            background: #f8e8be;
+            opacity: 0;
+            animation: twinkle var(--dur, 4s) ease-in-out var(--delay, 0s) infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% {
+                opacity: 0.12;
+                transform: scale(0.8);
+            }
+            50% {
+                opacity: var(--max-opacity, 0.9);
+                transform: scale(1.25);
+            }
+        }
+
         .splash-content {
+            position: relative;
+            z-index: 2;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -58,6 +88,7 @@
          SPLASH SCREEN
     ====================================================== -->
     <div id="splash" class="splash">
+        <div id="starsLayer" class="stars-layer" aria-hidden="true"></div>
         <div class="splash-glow"></div>
 
         <div class="splash-content">
@@ -94,6 +125,43 @@
     </div>
 
     <script src="splash.js"></script>
+
+    <!-- SCRIPT DAS ESTRELAS CINTILANTES -->
+    <script>
+        (function () {
+    const starsLayer = document.getElementById('starsLayer');
+    if (!starsLayer) return;
+
+    const totalStars = 300; // Aumentado para preencher melhor o céu
+
+    for (let i = 0; i < totalStars; i++) {
+        const star = document.createElement('span');
+        star.className = 'star';
+
+        // Mistura estrelas pequenas, médias e algumas maiores em destaque
+        const r = Math.random();
+        const size = r < 0.40 ? 6 : r < 0.7 ? 3 : r < 0.7 ? 2 : 1.5;
+
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+
+        // Duração e atraso mais curtos para ir enchendo mais rápido
+        star.style.setProperty('--dur', `${(Math.random() * 3.5 + 2).toFixed(2)}s`);
+        star.style.setProperty('--delay', `${(Math.random() * 3.2 + 0.1).toFixed(2)}s`);
+        star.style.setProperty('--max-opacity', `${(Math.random() * 0.6 + 0.4).toFixed(2)}`);
+
+        if (size >= 3) {
+            star.style.boxShadow = '0 0 70px rgba(248, 232, 190, 0.9)';
+        } else if (size >= 2) {
+            star.style.boxShadow = '0 0 20px rgba(248, 232, 190, 0.6)';
+        }
+
+        starsLayer.appendChild(star);
+    }
+})();
+    </script>
 
 </body>
 </html>
